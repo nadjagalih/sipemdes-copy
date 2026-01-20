@@ -1,4 +1,9 @@
 <?php
+// CRITICAL FIX: Start output buffering
+if (!ob_get_level()) {
+    ob_start();
+}
+
 require_once "../Module/Config/Env.php";
 
 $username = sql_injeksi($_POST['NameAkses']);

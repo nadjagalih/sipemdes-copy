@@ -23,12 +23,15 @@ class SecureErrorHandler {
         self::logError($errno, $errstr, $errfile, $errline);
         
         // Don't expose error details in production
+        // CRITICAL FIX: Don't output anything that could break headers
         if (defined('ENVIRONMENT') && ENVIRONMENT === 'production') {
-            // Show generic error message
-            self::showGenericError();
+            // Production: Only log, don't output (to prevent headers already sent)
+            return true;
         } else {
-            // Development mode - show error details
-            self::showDetailedError($errno, $errstr, $errfile, $errline);
+            // Development mode - show error details only if headers not sent
+            if (!headers_sent()) {
+                self::showDetailedError($errno, $errstr, $errfile, $errline);
+            }
         }
         
         return true; // Don't execute internal error handler
@@ -40,10 +43,16 @@ class SecureErrorHandler {
     public static function handleException($exception) {
         self::logException($exception);
         
+        // CRITICAL FIX: Don't output in production to prevent headers issues
         if (defined('ENVIRONMENT') && ENVIRONMENT === 'production') {
-            self::showGenericError();
+            // Only show error if headers not sent yet
+            if (!headers_sent()) {
+                self::showGenericError();
+            }
         } else {
-            self::showDetailedException($exception);
+            if (!headers_sent()) {
+                self::showDetailedException($exception);
+            }
         }
     }
     

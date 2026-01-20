@@ -1,4 +1,34 @@
 <?php
+// CRITICAL FIX: Start output buffering to prevent headers already sent errors
+if (!ob_get_level()) {
+    ob_start();
+}
+
+// Set environment (production/development)
+if (!defined('ENVIRONMENT')) {
+    // MANUAL CONFIGURATION (uncomment salah satu):
+    // define('ENVIRONMENT', 'production');  // Force production mode
+    // define('ENVIRONMENT', 'development'); // Force development mode
+    
+    // AUTO-DETECT (jika manual config di-comment):
+    $isLocal = (
+        (isset($_SERVER['HTTP_HOST']) && (strpos($_SERVER['HTTP_HOST'], 'localhost') !== false || strpos($_SERVER['HTTP_HOST'], '127.0.0.1') !== false)) ||
+        (isset($_SERVER['DOCUMENT_ROOT']) && strpos($_SERVER['DOCUMENT_ROOT'], 'xampp') !== false)
+    );
+    define('ENVIRONMENT', $isLocal ? 'development' : 'production');
+}
+
+// Error reporting based on environment
+if (ENVIRONMENT === 'production') {
+    error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
+    ini_set('error_log', __DIR__ . '/../../Logs/php_errors.log');
+} else {
+    error_reporting(E_ALL);
+    ini_set('display_errors', '1');
+}
+
 date_default_timezone_set('Asia/Jakarta');
 require_once "SqlInjeksi.php";
 

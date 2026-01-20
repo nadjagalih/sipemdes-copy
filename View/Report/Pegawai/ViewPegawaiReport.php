@@ -121,22 +121,12 @@ require_once __DIR__ . '/../../../Module/Security/CSPHandler.php';
                     <table class="table table-striped table-bordered table-hover tabel-pegawai" id="pegawaiTable">
                         <thead>
                             <tr align="center">
-                                <th rowspan="2">No</th>
-                                <th rowspan="2">Kecamatan<br>Desa<br>Kode Desa</th>
-                                <th rowspan="2">Foto</th>
-                                <th rowspan="2">NIK</th>
-                                <th rowspan="2">Nama Perangkat<br>Alamat</th>
-                                <th rowspan="2">Tgl Lahir<br>Jenis Kelamin</th>
-                                <th rowspan="2">Pendidikan</th>
-                                <th colspan="2">SK Pengangkatan</th>
-                                <th rowspan="2">Jabatan</th>
-                                <th rowspan="2">Keterangan</th>
-                                <th rowspan="2">Siltap (Rp.)</th>
-                                <th rowspan="2">Telp</th>
-                            </tr>
-                            <tr align="center">
-                                <th>No SK</th>
-                                <th>Tgl SK</th>
+                                <th>No</th>
+                                <th>Kecamatan<br>Desa<br>Kode Desa</th>
+                                <th>Foto</th>
+                                <th>NIK</th>
+                                <th>Nama Perangkat<br>Alamat</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -331,17 +321,13 @@ require_once __DIR__ . '/../../../Module/Security/CSPHandler.php';
                                         <strong><?php echo $Nama; ?></strong><br><br>
                                         <?php echo $Address; ?>
                                     </td>
-                                    <td style="width:70px;">
-                                        <?php echo $ViewTglLahir; ?><br>
+                                    <td style="text-align:center;">
                                         <?php
+                                        // Get data for modal
                                         $QueryJenKel = mysqli_query($db, "SELECT * FROM master_jenkel WHERE IdJenKel = '$JenKel' ");
                                         $DataJenKel = mysqli_fetch_assoc($QueryJenKel);
                                         $JenisKelamin = ($DataJenKel && isset($DataJenKel['Keterangan'])) ? $DataJenKel['Keterangan'] : '';
-                                        echo $JenisKelamin;
-                                        ?>
-                                    </td>
-                                    <td>
-                                        <?php
+                                        
                                         $QPendidikan = mysqli_query($db, "SELECT
                                                 history_pendidikan.IdPegawaiFK,
                                                 history_pendidikan.IdPendidikanFK,
@@ -354,19 +340,23 @@ require_once __DIR__ . '/../../../Module/Security/CSPHandler.php';
                                         WHERE history_pendidikan.IdPegawaiFK = '$IdPegawaiFK' AND  history_pendidikan.Setting=1 ");
                                         $DataPendidikan = mysqli_fetch_assoc($QPendidikan);
                                         $Pendidikan = ($DataPendidikan && isset($DataPendidikan['JenisPendidikan'])) ? $DataPendidikan['JenisPendidikan'] : '';
-                                        echo $Pendidikan;
                                         ?>
+                                        <button class="btn btn-sm btn-primary btn-detail" 
+                                            data-nama="<?php echo htmlspecialchars($Nama); ?>"
+                                            data-nik="<?php echo htmlspecialchars($NIK); ?>"
+                                            data-tgllahir="<?php echo htmlspecialchars($ViewTglLahir); ?>"
+                                            data-jenkel="<?php echo htmlspecialchars($JenisKelamin); ?>"
+                                            data-pendidikan="<?php echo htmlspecialchars($Pendidikan); ?>"
+                                            data-nosk="<?php echo htmlspecialchars($NomorSK); ?>"
+                                            data-tglsk="<?php echo htmlspecialchars($TanggalMutasi); ?>"
+                                            data-jabatan="<?php echo htmlspecialchars($Jabatan); ?>"
+                                            data-keterangan="<?php echo htmlspecialchars($KetJabatan); ?>"
+                                            data-siltap="<?php echo htmlspecialchars($Siltap); ?>"
+                                            data-telp="<?php echo htmlspecialchars($Telp); ?>"
+                                            data-foto="<?php echo !empty($Foto) ? $Foto : 'no-image.jpg'; ?>">
+                                            <i class="fa fa-eye"></i> Selengkapnya
+                                        </button>
                                     </td>
-                                    <td style="width:60px;">
-                                        <?php echo $NomorSK  ?>
-                                    </td>
-                                    <td style="width:70px;">
-                                        <?php echo $TanggalMutasi; ?><br>
-                                    </td>
-                                    <td><?php echo $Jabatan; ?></td>
-                                    <td><?php echo $KetJabatan; ?></td>
-                                    <td><?php echo $Siltap; ?></td>
-                                    <td><?php echo $Telp; ?></td>
                                 </tr>
                             <?php $Nomor++;
                             }
@@ -374,6 +364,78 @@ require_once __DIR__ . '/../../../Module/Security/CSPHandler.php';
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detail Pegawai -->
+<div class="modal fade" id="modalDetailPegawai" tabindex="-1" role="dialog" aria-labelledby="modalDetailLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document" style="max-width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="modalDetailLabel">Detail Pegawai</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <img id="modalFoto" src="" alt="Foto Pegawai" class="img-thumbnail" style="max-width: 200px;">
+                    </div>
+                    <div class="col-md-8">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th width="40%">Nama</th>
+                                <td id="modalNama"></td>
+                            </tr>
+                            <tr>
+                                <th>NIK</th>
+                                <td id="modalNIK"></td>
+                            </tr>
+                            <tr>
+                                <th>Tanggal Lahir</th>
+                                <td id="modalTglLahir"></td>
+                            </tr>
+                            <tr>
+                                <th>Jenis Kelamin</th>
+                                <td id="modalJenKel"></td>
+                            </tr>
+                            <tr>
+                                <th>Pendidikan</th>
+                                <td id="modalPendidikan"></td>
+                            </tr>
+                            <tr>
+                                <th>Jabatan</th>
+                                <td id="modalJabatan"></td>
+                            </tr>
+                            <tr>
+                                <th style="vertical-align: top;">Keterangan</th>
+                                <td id="modalKeterangan" style="height: 200px; min-height: 200px; white-space: pre-wrap; padding: 10px; border: 1px solid #ddd; display: block; overflow-y: auto;"></td>
+                            </tr>
+                            <tr>
+                                <th>No. SK Pengangkatan</th>
+                                <td id="modalNoSK"></td>
+                            </tr>
+                            <tr>
+                                <th>Tanggal SK</th>
+                                <td id="modalTglSK"></td>
+                            </tr>
+                            <tr>
+                                <th>Siltap (Rp.)</th>
+                                <td id="modalSiltap"></td>
+                            </tr>
+                            <tr>
+                                <th>Telepon</th>
+                                <td id="modalTelp"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -609,6 +671,42 @@ $(document).ready(function() {
     $(document).on('keyup', '#customSearchMoved', function() {
         console.log('Search input:', this.value);
         table.search(this.value).draw();
+    });
+
+    // Event handler untuk tombol detail
+    $(document).on('click', '.btn-detail', function() {
+        var nama = $(this).data('nama');
+        var nik = $(this).data('nik');
+        var tglLahir = $(this).data('tgllahir');
+        var jenKel = $(this).data('jenkel');
+        var pendidikan = $(this).data('pendidikan');
+        var noSK = $(this).data('nosk');
+        var tglSK = $(this).data('tglsk');
+        var jabatan = $(this).data('jabatan');
+        var keterangan = $(this).data('keterangan');
+        var siltap = $(this).data('siltap');
+        var telp = $(this).data('telp');
+        var foto = $(this).data('foto');
+        
+        // Set data ke modal
+        $('#modalNama').text(nama);
+        $('#modalNIK').text(nik);
+        $('#modalTglLahir').text(tglLahir);
+        $('#modalJenKel').text(jenKel);
+        $('#modalPendidikan').text(pendidikan);
+        $('#modalNoSK').text(noSK);
+        $('#modalTglSK').text(tglSK);
+        $('#modalJabatan').text(jabatan);
+        $('#modalKeterangan').text(keterangan);
+        $('#modalSiltap').text(siltap);
+        $('#modalTelp').text(telp);
+        
+        // Set foto
+        var fotoPath = foto === 'no-image.jpg' ? '../Vendor/Media/Pegawai/no-image.jpg' : '../Vendor/Media/Pegawai/' + foto;
+        $('#modalFoto').attr('src', fotoPath);
+        
+        // Tampilkan modal
+        $('#modalDetailPegawai').modal('show');
     });
 });
 </script>

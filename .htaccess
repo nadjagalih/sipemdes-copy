@@ -2,6 +2,10 @@ RewriteEngine On
 Options -Indexes
 #IndexIgnore */*
 
+# CRITICAL FIX REMOVED: php_flag tidak kompatibel dengan FastCGI/PHP-FPM
+# Configuration dipindah ke .user.ini atau php.ini
+# Jika server support, gunakan .user.ini file
+
 #Menghilangkan Extension PHP
 <IfModule mod_rewrite.c>
 RewriteEngine on

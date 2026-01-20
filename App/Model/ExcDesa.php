@@ -38,6 +38,9 @@ if (empty($_SESSION['NameUser']) && empty($_SESSION['PassUser'])) {
             if ($Save) {
                 header("location:../../View/v?pg=DesaView&alert=Save");
             } else {
+                // Log error untuk debugging
+                error_log("Error INSERT Desa: " . mysqli_error($db));
+                error_log("Data: KodeDesa=$KodeDesa, Desa=$Desa, IdKecamatan=$IdKecamatan, IdKabupaten=$IdKabupaten");
                 header("location:../../View/v?pg=DesaAdd&alert=Error");
             }
         }

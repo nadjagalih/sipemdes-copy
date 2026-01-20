@@ -1,0 +1,28 @@
+; PHP Configuration Alternative untuk SIPEMDES
+; Jika .user.ini tidak bekerja, gunakan file ini
+; Rename file ini menjadi 'php.ini' dan upload ke root directory
+
+; Error handling
+display_errors = Off
+display_startup_errors = Off
+error_reporting = 22527
+log_errors = On
+error_log = "Logs/php_errors.log"
+
+; Output buffering
+output_buffering = 4096
+
+; Session
+session.cookie_httponly = 1
+session.cookie_secure = 1
+session.use_only_cookies = 1
+session.cookie_samesite = "Strict"
+
+; Limits
+upload_max_filesize = 10M
+post_max_size = 10M
+max_execution_time = 300
+memory_limit = 256M
+
+; Security
+expose_php = Off

@@ -4,6 +4,7 @@ error_reporting(E_ALL ^ E_NOTICE);
 
 include "../../Module/Config/Env.php";
 include "../../Module/Variabel/FileUpload.php";
+include "../../helpers/FileHelper.php"; // Include FileHelper untuk sanitize
 
 if (empty($_SESSION['NameUser']) && empty($_SESSION['PassUser'])) {
     $logout_redirect_url = "../../Auth/SignIn?alert=SignOutTime";
@@ -57,6 +58,11 @@ if (empty($_SESSION['NameUser']) && empty($_SESSION['PassUser'])) {
 
             if ($Save) {
                 header("location:../../View/v?pg=PegawaiBPDViewAllAdminDesa&alert=Save");
+            } else {
+                // Log error untuk debugging
+                error_log("Error INSERT BPD AdminDesa: " . mysqli_error($db));
+                error_log("Data: NIK=$NIK, Nama=$Nama, IdDesa=$IdDesa");
+                header("location:../../View/v?pg=PegawaiBPDAdd&alert=Error");
             }
         }
     } elseif (isset($_GET['Act']) && $_GET['Act'] == 'Edit') {
@@ -125,7 +131,11 @@ if (empty($_SESSION['NameUser']) && empty($_SESSION['PassUser'])) {
             $AllowExtention    = array('png', 'jpg', 'jpeg');
             $FileExtention     = strtolower(end(explode('.', $NamaFile)));
             $Acak              = rand(1, 99);
-            $FileUpload        = "afs_" . $TanggalAcak . "_" . $Acak . $NamaFile;
+            
+            // Sanitize filename untuk mencegah error PDF
+            $NamaFileSanitized = sanitizeFilename($NamaFile);
+            $FileUpload        = "afs_" . $TanggalAcak . "_" . $Acak . "_" . $NamaFileSanitized;
+            
             $NamaFileLama      = sql_injeksi($_POST['NamaLama']);
 
             if ($NamaFile == "") {
@@ -136,7 +146,9 @@ if (empty($_SESSION['NameUser']) && empty($_SESSION['PassUser'])) {
 
                     $Edit = mysqli_query($db, "UPDATE master_pegawai_bpd SET Foto = '$FileUpload'
                 WHERE IdPegawaiFK = '$IdPegawaiFK' ");
-                    unlink("../../Vendor/Media/Pegawai/" . $NamaFileLama);
+                    if (!empty($NamaFileLama) && file_exists("../../Vendor/Media/Pegawai/" . $NamaFileLama)) {
+                        unlink("../../Vendor/Media/Pegawai/" . $NamaFileLama);
+                    }
 
                     if ($Edit) {
                         header("location:../../View/v?pg=PegawaiBPDViewAllAdminDesa&alert=Edit");

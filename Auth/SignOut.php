@@ -1,5 +1,12 @@
 <?php
-session_start();
+// CRITICAL FIX: Start output buffering
+if (!ob_get_level()) {
+    ob_start();
+}
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once "../Module/Config/Env.php";
 
 // Clear all session data

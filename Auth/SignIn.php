@@ -1,4 +1,9 @@
 <?php
+// CRITICAL FIX: Start output buffering
+if (!ob_get_level()) {
+    ob_start();
+}
+
 // Security headers for login page
 header("Cache-Control: no-cache, no-store, must-revalidate");
 header("Pragma: no-cache");
@@ -12,7 +17,9 @@ if (!isset($_GET['alert']) || empty($_GET['alert'])) {
 }
 
 // Destroy any existing session
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 session_unset();
 session_destroy();
 ?>
