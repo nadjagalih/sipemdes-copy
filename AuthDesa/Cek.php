@@ -1,7 +1,15 @@
 <?php
+// CRITICAL FIX: Start output buffering before any output
+if (!ob_get_level()) {
+    ob_start();
+}
+
 require_once "../Module/Config/Env.php";
 
-session_start();
+// Session already started in Env.php via SecurityHeaders, check if not started
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // Get credentials from session
 if (isset($_SESSION['temp_username']) && isset($_SESSION['temp_password'])) {

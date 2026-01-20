@@ -61,7 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST) && $showForm) {
                 } else {
                     if ($data['IdLevelUserFK'] == 1 || $data['IdLevelUserFK'] == 2) {
                         // Set session
-                        session_start();
+                        if (session_status() === PHP_SESSION_NONE) {
+                            session_start();
+                        }
                         $_SESSION['IdUser'] = $data['IdUser'];
                         $_SESSION['NameUser'] = $data['NameAkses'];
                         $_SESSION['PassUser'] = $data['NamePassword'];

@@ -1,7 +1,12 @@
 <?php
 $QProfile = mysqli_query($db, "SELECT * FROM master_Setting_profile_dinas");
-$DataProfile = mysqli_fetch_assoc($QProfile);
-$Kabupaten = $DataProfile['Kabupaten'];
+if (!$QProfile) {
+    error_log("Error Query Profile Gender: " . mysqli_error($db));
+    $Kabupaten = "Kabupaten";
+} else {
+    $DataProfile = mysqli_fetch_assoc($QProfile);
+    $Kabupaten = $DataProfile ? $DataProfile['Kabupaten'] : "Kabupaten";
+}
 ?>
 <div class="row wrapper border-bottom white-bg page-heading">
     <div class="col-lg-10">

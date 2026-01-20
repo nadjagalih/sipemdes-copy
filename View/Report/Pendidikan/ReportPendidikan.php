@@ -1,8 +1,13 @@
 <?php
 require_once '../Module/Security/CSPHandler.php';
 $QProfile = mysqli_query($db, "SELECT * FROM master_Setting_profile_dinas");
-$DataProfile = mysqli_fetch_assoc($QProfile);
-$Kabupaten = $DataProfile['Kabupaten'];
+if (!$QProfile || mysqli_num_rows($QProfile) == 0) {
+    error_log("Error Query Profile Pendidikan: " . mysqli_error($db));
+    $Kabupaten = "Kabupaten";
+} else {
+    $DataProfile = mysqli_fetch_assoc($QProfile);
+    $Kabupaten = $DataProfile['Kabupaten'];
+}
 ?>
 <div class="row wrapper border-bottom white-bg page-heading">
     <div class="col-lg-10">

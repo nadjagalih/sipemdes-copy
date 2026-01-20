@@ -92,14 +92,27 @@ class SecurityHeaders {
         
         // Set secure session parameters
         if (session_status() === PHP_SESSION_NONE) {
-            session_set_cookie_params([
-                'lifetime' => 3600, // 1 hour
-                'path' => '/',
-                'domain' => '',
-                'secure' => true, // Always secure in production
-                'httponly' => true,
-                'samesite' => 'Strict'
-            ]);
+            // CRITICAL FIX: Use PHP 7.2 compatible syntax
+            if (PHP_VERSION_ID >= 70300) {
+                // PHP 7.3+ supports array format
+                session_set_cookie_params([
+                    'lifetime' => 3600, // 1 hour
+                    'path' => '/',
+                    'domain' => '',
+                    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+                    'httponly' => true,
+                    'samesite' => 'Strict'
+                ]);
+            } else {
+                // PHP 7.2 and below - use old format
+                session_set_cookie_params(
+                    3600,  // lifetime
+                    '/',   // path
+                    '',    // domain
+                    isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on', // secure
+                    true   // httponly
+                );
+            }
             session_start();
             
             // Regenerate session ID periodically
